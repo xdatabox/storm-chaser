@@ -87,9 +87,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.StormChaser'
+    namespace 'com.speer.stormchaser'
     defaultConfig {
-        applicationId 'com.anonymous.StormChaser'
+        applicationId 'com.speer.stormchaser'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

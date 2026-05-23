@@ -1,32 +1,39 @@
 {
   "expo": {
-    "name": "StormChaser",
-    "slug": "StormChaser",
+    "name": "Storm Chaser",
+    "slug": "storm-chaser",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "stormchaser",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Storm Chaser uses your location to fetch local weather and tag storm photos.",
+        "NSCameraUsageDescription": "Storm Chaser needs camera access to document storm events.",
+        "NSPhotoLibraryUsageDescription": "Storm Chaser can attach photos from your gallery."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1a2634",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false,
       "permissions": [
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
       ],
-      "package": "com.anonymous.StormChaser"
+      "predictiveBackGestureEnabled": false,
+      "package": "com.speer.stormchaser"
     },
     "web": {
+      "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
@@ -35,30 +42,27 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "image": "./assets/images/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#1a2634"
         }
       ],
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location for weather information.",
-          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location for weather information."
+          "locationWhenInUsePermission": "Allow Storm Chaser to use your location for weather and storm tagging."
         }
       ],
       [
-        "expo-camera",
+        "expo-image-picker",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to take storm photos."
+          "photosPermission": "Allow Storm Chaser to attach storm photos from your library.",
+          "cameraPermission": "Allow Storm Chaser to capture storm photos with your camera."
         }
       ]
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }

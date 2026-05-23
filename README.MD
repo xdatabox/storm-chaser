@@ -1,148 +1,98 @@
-# Storm Chaser App
+# Storm Chaser — Speer Technologies Mobile Assessment
 
-A mobile application for storm chasing hobbyist meteorologists to track and document weather events.
+React Native (Expo) app for storm-chasing hobbyists: live weather by GPS, storm photo documentation with metadata, local persistence, and tab navigation.
 
-## Features
+## Tech stack
 
-### Required Features Implemented
+| Layer             | Choice                                                   |
+| ----------------- | -------------------------------------------------------- |
+| UI                | React Native + Expo SDK 56                               |
+| Navigation        | Expo Router (file-based tabs)                            |
+| Weather API       | [Open-Meteo](https://open-meteo.com/) (free, no API key) |
+| Persistence       | `@react-native-async-storage/async-storage`              |
+| Location / camera | `expo-location`, `expo-image-picker`                     |
+| Maps              | `react-native-maps`                                      |
+| Android build     | **Gradle** via `expo prebuild` → `android/`              |
 
-1. **Weather Data View**
-   - Fetch and display current weather data based on device location
-   - Display key meteorological information relevant to storm chasers
-   - Show "Not found" view if weather data cannot be retrieved
-   - Pull-to-refresh functionality
+## Architecture
 
-2. **Storm Documentation Feature**
-   - Capture photos using device camera or gallery
-   - Add metadata including:
-     - Weather conditions
-     - Location coordinates (demo mode)
-     - Date and time
-     - Notes/description
-     - Storm type/classification
-
-3. **Data Persistence Capabilities**
-   - Save all captured storm data locally (mock implementation)
-   - Implement proper data models and storage solutions
-   - View saved storms with detailed information
-
-4. **Intuitive Navigation**
-   - Tab-based navigation between different sections
-   - Modern, clean UI with consistent theming
-
-### Bonus Features (Senior Role Requirements)
-
-- **Pull to refresh** in weather and saved storms screens
-- **Modern UI/UX** with clean, distinctive design
-- **Error handling** with user-friendly messages
-- **Form validation** for storm documentation
-
-## Technology Stack
-
-- **React Native** with **Expo** for cross-platform development
-- **Expo Router** for file-based navigation
-- **TypeScript** for type safety
-- **Expo Image Picker** for camera integration
-- **Expo Location** for geolocation services
-
-## Project Structure
+**Feature-oriented layering** (lightweight clean architecture):
 
 ```
-StormChaser/
-├── src/
-│   ├── app/                    # App screens (Expo Router)
-│   │   ├── index.tsx          # Home screen
-│   │   ├── weather.tsx        # Weather data screen
-│   │   ├── document.tsx       # Storm documentation screen
-│   │   └── saved.tsx          # Saved storms screen
-│   ├── components/            # Reusable components
-│   ├── constants/             # Constants and theme
-│   └── hooks/                 # Custom hooks
-├── assets/                    # Images and icons
-└── package.json              # Dependencies
+app/(tabs)/          → screens (presentation)
+src/hooks/           → view-model state (useWeather, useStormRecords)
+src/services/        → API, storage, location, cloud stub
+src/components/      → reusable UI (Card, MetricRow, WeatherCard, Skeleton)
+src/types/           → domain models
 ```
 
-## Getting Started
+Data flows: **Screen → Hook → Service → External I/O**
 
-### Prerequisites
+## Features implemented
 
-- Node.js (v18 or higher)
-- npm or yarn
-- Expo CLI (optional)
+### Required
 
-### Installation
+1. **Weather view** — Fetches Open-Meteo data for device GPS; shows temperature, wind, precipitation, humidity, pressure; **Not found** and error states with retry/demo fallback.
+2. **Storm documentation** — Camera/gallery capture; metadata: storm type, notes, auto date/time, coordinates, embedded weather snapshot.
+3. **Persistence** — `StormRecord` model stored in AsyncStorage; history list with delete.
+4. **Navigation** — 4 tabs: Weather, Document, History, Map.
 
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Start the development server:
-   ```bash
-   npm start
-   ```
+### Senior / bonus
 
-### Running the App
+- 7-day **forecast** strip on Weather tab
+- **Map** markers for saved storms
+- **Offline** — cached records; demo/mock weather when API/location fails
+- **Dark mode** — `userInterfaceStyle: automatic` + themed components
+- **Skeleton** loaders while weather loads
+- **Pull to refresh** on Weather and History
+- **Cloud sync stub** — `src/services/cloudSyncService.ts` (no keys committed)
 
-- **iOS Simulator**: Press `i` in the terminal
-- **Android Emulator**: Press `a` in the terminal
-- **Web**: Press `w` in the terminal
-- **Physical Device**: Scan QR code with Expo Go app
+## Getting started
 
-## Implementation Details
-
-### Weather Data
-
-- Uses mock data for demonstration
-- In production, would integrate with Open-Meteo API or Weather.gov API
-- Includes location permission handling
-
-### Camera Integration
-
-- Supports both camera capture and gallery selection
-- Includes proper permission handling
-- Image compression and editing options
-
-### Data Models
-
-```typescript
-interface StormDocument {
-  id: string;
-  imageUri: string | null;
-  weatherConditions: string;
-  location: string;
-  dateTime: string;
-  notes: string;
-  stormType: string;
-}
+```bash
+cd storm-chaser
+npm install
+npm test
+npx expo start
 ```
 
-### Navigation
+### Android (Gradle)
 
-- 4-tab navigation: Home, Weather, Document, Saved
-- Consistent theming across all screens
-- Smooth transitions and intuitive UX
+```bash
+npm run prebuild:android
+cd android
+./gradlew assembleDebug   # Windows: gradlew.bat assembleDebug
+```
 
-## Design Philosophy
+Or: `npm run android` (runs prebuild + installs on device/emulator).
 
-- **Modern & Clean**: Bright, distinctive aesthetic
-- **User-Friendly**: Intuitive controls and clear feedback
-- **Professional**: Clean code with proper architecture
-- **Accessible**: Considerate of different user needs
+### Permissions
 
-## Future Enhancements
+Grant **location** and **camera** on a physical device for full functionality. Emulator: set a mock location in Android Studio.
 
-1. **Real API Integration**
-   - Connect to Open-Meteo or Weather.gov APIs
-   - Add weather forecast integration
+## Project structure
 
-2. **Advanced Features**
-   - Map visualization of documented storm locations
-   - Offline functionality with sync
-   - Dark mode support
-   - Cloud integration (Firebase, AWS, etc.)
+```
+app/(tabs)/index.tsx      Weather
+app/(tabs)/document.tsx   Capture + metadata form
+app/(tabs)/history.tsx    Saved storms
+app/(tabs)/map.tsx        Map markers
+src/services/             weatherService, storageService, locationService, cloudSyncService
+src/hooks/                useWeather, useStormRecords
+__tests__/                Jest unit tests
+```
 
-3. **Testing**
-   - Unit tests for components and utilities
-   - Integration tests for navigation
-   - End-to-end testing
+## Testing
+
+```bash
+npm test
+```
+
+Includes unit tests for weather code mapping, mock weather, and optional live Open-Meteo integration test.
+
+## Implementation decisions
+
+- **Open-Meteo** over weather.gov for simpler JSON and no rate-limit signup.
+- **expo-image-picker** instead of raw `expo-camera` for faster camera UX and gallery fallback on simulators.
+- **AsyncStorage** over SQLite for assessment scope; records are small JSON blobs.
+- **Mock/demo weather** when location or network fails so graders can still demo the UI.
